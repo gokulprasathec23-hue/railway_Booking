@@ -1,0 +1,326 @@
+import java.util.*;
+
+class BookingTickets {
+
+    int Bookingid;
+    String name;
+    int age;
+
+    BookingTickets(int Bookingid, String name, int age) {
+        this.Bookingid = Bookingid;
+        this.name = name;
+        this.age = age;
+    }
+}
+
+public class Main {
+
+    static Scanner sc = new Scanner(System.in);
+
+    static int id = 1;
+
+    static int capacity = 1;
+    static int Rac = 1;
+    static int Waiting = 1;
+
+    static ArrayList<BookingTickets> store = new ArrayList<>();
+    static ArrayList<BookingTickets> RacT = new ArrayList<>();
+    static ArrayList<BookingTickets> WaitingT = new ArrayList<>();
+
+    // Book ticket
+    public static void Book() {
+
+        if (capacity > 0) {
+
+            System.out.println("Enter your name:");
+            String name = sc.nextLine();
+
+            System.out.println("Enter your age:");
+            int age = sc.nextInt();
+            sc.nextLine();
+
+            store.add(new BookingTickets(id, name, age));
+
+            System.out.println("Confirmed Ticket Booked Successfully.");
+            System.out.println("Booking ID: " + id);
+
+            id++;
+            capacity--;
+        }
+
+        else if (Rac > 0) {
+
+            System.out.println("Enter your name:");
+            String name = sc.nextLine();
+
+            System.out.println("Enter your age:");
+            int age = sc.nextInt();
+            sc.nextLine();
+
+            RacT.add(new BookingTickets(id, name, age));
+
+            System.out.println("RAC Ticket Booked Successfully.");
+            System.out.println("Booking ID: " + id);
+
+            id++;
+            Rac--;
+        }
+
+        else if (Waiting > 0) {
+
+            System.out.println("Enter your name:");
+            String name = sc.nextLine();
+
+            System.out.println("Enter your age:");
+            int age = sc.nextInt();
+            sc.nextLine();
+
+            WaitingT.add(new BookingTickets(id, name, age));
+
+            System.out.println("Waiting List Ticket Booked Successfully.");
+            System.out.println("Booking ID: " + id);
+
+            id++;
+            Waiting--;
+        }
+
+        else {
+            System.out.println("Tickets Not Available.");
+        }
+    }
+
+    // Display confirmed tickets
+    public static void PrintT() {
+
+        if (store.isEmpty()) {
+            System.out.println("No Confirmed Tickets Available.");
+            return;
+        }
+
+        System.out.println("\n--- Confirmed Tickets ---");
+
+        for (BookingTickets B : store) {
+            System.out.println(
+                "Ticket ID: " + B.Bookingid +
+                " | Name: " + B.name +
+                " | Age: " + B.age
+            );
+        }
+    }
+
+    // Display RAC
+    public static void RShow() {
+
+        if (RacT.isEmpty()) {
+            System.out.println("No RAC Tickets Available.");
+            return;
+        }
+
+        System.out.println("\n--- RAC Tickets ---");
+
+        for (BookingTickets B : RacT) {
+            System.out.println(
+                "Ticket ID: " + B.Bookingid +
+                " | Name: " + B.name +
+                " | Age: " + B.age
+            );
+        }
+    }
+
+    // Display Waiting List
+    public static void Wshow() {
+
+        if (WaitingT.isEmpty()) {
+            System.out.println("No Waiting List Tickets Available.");
+            return;
+        }
+
+        System.out.println("\n--- Waiting List Tickets ---");
+
+        for (BookingTickets B : WaitingT) {
+            System.out.println(
+                "Ticket ID: " + B.Bookingid +
+                " | Name: " + B.name +
+                " | Age: " + B.age
+            );
+        }
+    }
+
+    // Cancel ticket
+    public static void Cancel(int n) {
+
+        BookingTickets cancelled = null;
+
+        // Search in confirmed tickets
+        for (BookingTickets B : store) {
+            if (B.Bookingid == n) {
+                cancelled = B;
+                break;
+            }
+        }
+
+        // Confirmed ticket found
+        if (cancelled != null) {
+
+            store.remove(cancelled);
+
+            System.out.println(
+                "Confirmed Ticket " + n +
+                " cancelled successfully."
+            );
+
+            // Move RAC -> Confirmed
+            if (!RacT.isEmpty()) {
+
+                BookingTickets racPassenger = RacT.remove(0);
+
+                store.add(racPassenger);
+
+                System.out.println(
+                    racPassenger.name +
+                    " moved from RAC to Confirmed."
+                );
+
+                Rac++;
+
+                // Confirmed seat is occupied again
+                capacity = 0;
+            }
+
+            else {
+                capacity++;
+            }
+
+            // Move Waiting -> RAC
+            if (!WaitingT.isEmpty() && Rac > 0) {
+
+                BookingTickets waitingPassenger =
+                    WaitingT.remove(0);
+
+                RacT.add(waitingPassenger);
+
+                System.out.println(
+                    waitingPassenger.name +
+                    " moved from Waiting List to RAC."
+                );
+
+                Waiting++;
+                Rac--;
+            }
+
+            return;
+        }
+
+        // Search in RAC
+        for (BookingTickets B : RacT) {
+
+            if (B.Bookingid == n) {
+
+                RacT.remove(B);
+                Rac++;
+
+                System.out.println(
+                    "RAC Ticket " + n +
+                    " cancelled successfully."
+                );
+
+                // Move waiting -> RAC
+                if (!WaitingT.isEmpty()) {
+
+                    BookingTickets waitingPassenger =
+                        WaitingT.remove(0);
+
+                    RacT.add(waitingPassenger);
+
+                    Waiting++;
+                    Rac--;
+
+                    System.out.println(
+                        waitingPassenger.name +
+                        " moved from Waiting List to RAC."
+                    );
+                }
+
+                return;
+            }
+        }
+
+        // Search in Waiting List
+        for (BookingTickets B : WaitingT) {
+
+            if (B.Bookingid == n) {
+
+                WaitingT.remove(B);
+                Waiting++;
+
+                System.out.println(
+                    "Waiting List Ticket " + n +
+                    " cancelled successfully."
+                );
+
+                return;
+            }
+        }
+
+        System.out.println(
+            "Booking ID " + n + " not found."
+        );
+    }
+
+    // MAIN METHOD
+    public static void main(String[] args) {
+
+        while (true) {
+
+            System.out.println("\n==============================");
+            System.out.println(" Railway Ticket Reservation");
+            System.out.println("==============================");
+
+            System.out.println("1. Book Ticket");
+            System.out.println("2. Cancel Ticket");
+            System.out.println("3. Display Confirmed Tickets");
+            System.out.println("4. Display RAC Tickets");
+            System.out.println("5. Display Waiting List");
+            System.out.println("6. Exit");
+
+            System.out.println("Enter your choice:");
+
+            int choice = sc.nextInt();
+            sc.nextLine();
+
+            switch (choice) {
+
+                case 1:
+                    Book();
+                    break;
+
+                case 2:
+                    System.out.println("Enter Booking ID to cancel:");
+                    int bookingId = sc.nextInt();
+                    sc.nextLine();
+
+                    Cancel(bookingId);
+                    break;
+
+                case 3:
+                    PrintT();
+                    break;
+
+                case 4:
+                    RShow();
+                    break;
+
+                case 5:
+                    Wshow();
+                    break;
+
+                case 6:
+                    System.out.println("Thank you!");
+                    return;
+
+                default:
+                    System.out.println("Invalid Choice.");
+            }
+        }
+    }
+}
